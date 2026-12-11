@@ -1,0 +1,29 @@
+{
+  "name": "cqu-openlib-helper",
+  "version": "3.1.0",
+  "private": false,
+  "type": "module",
+  "description": "重庆大学公开课程资料速查工具：搜课程名直接出下载链接，支持离线单文件与自动更新",
+  "license": "GPL-3.0-or-later",
+  "keywords": [
+    "cqu",
+    "openlib",
+    "课程资料",
+    "离线",
+    "静态站点"
+  ],
+  "scripts": {
+    "build:nav": "node scripts/build-nav.mjs",
+    "fetch": "node scripts/fetch-all.mjs",
+    "build:data": "node scripts/build-bundle.mjs",
+    "build:html": "node scripts/build-standalone.mjs",
+    "build": "npm run build:nav && npm run fetch && npm run build:data && npm run build:html",
+    "dev": "wrangler dev",
+    "deploy": "npm run build:nav && wrangler deploy",
+    "check": "node --check offline/static/app.js && node --check scripts/fetch-all.mjs && node --check scripts/build-bundle.mjs && node --check src/index.js"
+  },
+  "devDependencies": {
+    "jsdom": "^31.2.0",
+    "wrangler": "^4.0.0"
+  }
+}

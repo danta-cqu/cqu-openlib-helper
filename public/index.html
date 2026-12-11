@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta
+      name="description"
+      content="CQU-openlib 在线下载助手：无需登录、无需安装，搜索公开课程资源并一键打开官方下载链接。"
+    />
+    <title>CQU-openlib 下载助手</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <script src="/static/theme-init.js"></script>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">OL</div>
+        <div class="brand-text">
+          <h1>CQU-openlib 下载助手</h1>
+          <p>公开资源索引 · 一次点击直达官方下载</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span class="pill pill-accent">无需登录</span>
+        <span class="pill pill-ghost hide-small">无需安装</span>
+        <button id="rules-btn" class="text-btn" type="button" title="查看当前链接规则">
+          规则
+        </button>
+        <button id="theme-btn" class="icon-btn" type="button" aria-label="切换主题" title="切换主题">
+          ☾
+        </button>
+        <button
+          id="menu-btn"
+          class="icon-btn menu-btn"
+          type="button"
+          aria-label="打开目录"
+          aria-controls="sidebar"
+          aria-expanded="false"
+        >
+          ☰
+        </button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside id="sidebar" class="sidebar" aria-label="资源目录">
+        <div class="sidebar-head">
+          <label class="search" for="search-input">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7"></circle>
+              <path d="m20 20-3.6-3.6"></path>
+            </svg>
+            <input
+              id="search-input"
+              type="search"
+              placeholder="搜索课程名、课程号或页面"
+              autocomplete="off"
+              spellcheck="false"
+              aria-label="搜索课程名、课程号或页面"
+            />
+            <kbd>/</kbd>
+          </label>
+        </div>
+
+        <div id="section-chips" class="chips" role="tablist" aria-label="板块筛选"></div>
+
+        <div class="list-meta">
+          <span id="list-count">正在加载…</span>
+          <button id="clear-filter" class="link-btn" type="button" hidden>清除筛选</button>
+        </div>
+
+        <div id="course-list" class="course-list" role="listbox" aria-label="课程与页面">
+          <div class="list-skeleton" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="sidebar-foot">
+          <p>只索引公开页面里的链接，不代理、不存储文件，也不绕过任何登录或验证。</p>
+        </div>
+      </aside>
+
+      <main id="main" class="main" tabindex="-1">
+        <section class="state-card" aria-live="polite">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>正在读取站点索引…</p>
+        </section>
+      </main>
+    </div>
+
+    <div id="backdrop" class="backdrop" hidden></div>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <dialog id="rules-dialog" class="dialog" aria-labelledby="rules-title">
+      <div class="dialog-head">
+        <div>
+          <p class="eyebrow">可配置规则</p>
+          <h2 id="rules-title">链接生成与下载规则</h2>
+        </div>
+        <button id="rules-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div id="rules-content" class="dialog-body">
+        <p class="muted">正在读取配置…</p>
+      </div>
+      <div class="dialog-foot">
+        <p class="muted">
+          规则定义在 <code>src/lib/config.js</code>，修改后重新部署即可生效。文件 key 是不透明随机串，无法由课程名推导。
+        </p>
+      </div>
+    </dialog>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
