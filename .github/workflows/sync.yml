@@ -1,0 +1,105 @@
+name: 同步课程数据
+
+on:
+  # 每天北京时间 02:17 跑一次（UTC 18:17），避开白天给源站添堵
+  schedule:
+    - cron: "17 18 * * *"
+  # 想在网页上手动跑一次时用
+  workflow_dispatch:
+  # 代码改动后顺带重新部署
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sync-data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # 打包时写进前端，让下载走的单文件版知道自己该去哪里取新数据
+      OPENLIB_MIRROR: https://cdn.jsdelivr.net/gh/${{ github.repository }}@data/offline/data/
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: 安装依赖
+        run: npm install --no-audit --no-fund
+
+      - name: 取回上一版数据
+        run: |
+          mkdir -p offline/data
+          if git fetch origin data --depth=1 2>/dev/null \
+             && git show origin/data:offline/data/bundle.js > offline/data/bundle.js 2>/dev/null; then
+            echo "已取回上一版 bundle.js，本次按增量合并"
+          else
+            echo "没有历史数据，本次从零构建"
+            rm -f offline/data/bundle.js
+          fi
+
+      - name: 更新课程目录
+        run: node scripts/build-nav.mjs
+
+      - name: 抓取当日分片
+        run: node scripts/fetch-all.mjs --shard=auto
+
+      - name: 合并构建
+        run: node scripts/build-bundle.mjs
+
+      - name: 生成单文件版
+        run: node scripts/build-standalone.mjs
+
+      - name: 把数据推到 data 分支
+        run: |
+          set -e
+          mkdir -p /tmp/out/offline/data
+          cp offline/data/*.json offline/data/*.js /tmp/out/offline/data/
+          cp "offline/CQU-openlib离线版.html" /tmp/out/
+          cp "offline/使用说明.txt" /tmp/out/ || true
+          cd /tmp/out
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "data: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          # 强制推送：data 分支只保留最新一版，避免仓库被历史快照撑大
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:data
+
+      - name: 通知 jsDelivr 刷新缓存
+        continue-on-error: true
+        run: |
+          curl -sS --max-time 30 \
+            "https://purge.jsdelivr.net/gh/${{ github.repository }}@data/offline/data/version.json" || true
+
+      - name: 准备 Pages 产物
+        run: |
+          # 抓取缓存对访客没用，别塞进产物
+          rm -rf offline/.cache
+
+      - uses: actions/configure-pages@v5
+        with:
+          # 首次运行时由 Actions 自动开启 Pages（无需手动去 Settings 点）
+          enablement: true
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: offline
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

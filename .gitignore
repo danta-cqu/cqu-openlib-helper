@@ -1,0 +1,16 @@
+node_modules/
+.wrangler/
+.dev.vars
+npm-debug.log*
+
+# 抓取缓存：随时可重建，不进仓库
+offline/.cache/
+
+# 生成产物：由 GitHub Actions 每天推到 data 分支。
+# 主分支只放源码，否则每次同步都会往 git 历史里塞几 MB 的 JSON。
+offline/data/
+offline/CQU-openlib离线版.html
+CQU-openlib速查版.zip
+
+# 构建时从源站取的导航索引
+public/data/nav.json
